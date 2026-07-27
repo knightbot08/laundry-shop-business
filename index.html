@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drop Off Your Laundry</title>
+<style>
+  :root {
+    --bg: #EDF1F3;
+    --surface: #FFFFFF;
+    --ink: #1C2B36;
+    --ink-muted: #5B6B76;
+    --line: #D7E0E5;
+    --accent: #3B6E8F;
+    --accent-dark: #2C5875;
+    --amber-text: #7A4B0F;
+    --slate-bg: #E7ECEF;
+    --danger: #B3492E;
+    --danger-bg: #F7E7E3;
+    --radius: 10px;
+    --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .page {
+    width: 100%;
+    max-width: 440px;
+  }
+  .title-block {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  h1 {
+    margin: 4px 0 6px;
+    font-size: 24px;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 14px;
+  }
+  .ticket {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .ticket-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 16px 20px;
+    position: relative;
+    border-bottom: 1px dashed var(--line);
+  }
+  .ticket-head::before,
+  .ticket-head::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    width: 12px;
+    height: 12px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+  .ticket-head::before { left: -6px; }
+  .ticket-head::after { right: -6px; }
+  .order-id {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--slate-bg);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .ticket-body {
+    padding: 20px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .field {
+    margin-bottom: 16px;
+  }
+  input, select {
+    width: 100%;
+    font: inherit;
+    font-size: 15px;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 3px solid var(--amber-text);
+    outline-offset: 1px;
+  }
+  .hint {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 5px;
+  }
+  .error-text {
+    color: var(--danger);
+    background: var(--danger-bg);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .error-text.visible { display: block; }
+  button.submit {
+    width: 100%;
+    font: inherit;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 13px 18px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+  }
+  button.submit:hover { background: var(--accent-dark); }
+  button.submit:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .confirm-text {
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0 0 20px;
+  }
+  button.secondary {
+    width: 100%;
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 11px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="title-block">
+    <div class="eyebrow">Local Drop-Off Laundry</div>
+    <h1>Drop Off Your Laundry</h1>
+    <p class="subtitle">Fill this out and we'll text you when it's ready.</p>
+  </div>
+
+  <div class="ticket" id="ticketCard">
+    <div class="ticket-head">
+      <span class="order-id">New Order</span>
+      <span class="status-pill">Draft</span>
+    </div>
+    <div class="ticket-body" id="ticketBody">
+      <form id="intakeForm" novalidate>
+        <div class="error-text" id="formError" role="alert" aria-live="assertive"></div>
+
+        <div class="field">
+          <label for="customerName">Full Name</label>
+          <input type="text" id="customerName" name="customerName" autocomplete="name" required>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+639171234567" required>
+          <span class="hint">Include country code — we text this number when it's ready.</span>
+        </div>
+
+        <div class="field">
+          <label for="serviceType">Service Type</label>
+          <select id="serviceType" name="serviceType" required>
+            <option value="" disabled selected>Select a service</option>
+            <option value="Wash & Fold">Wash &amp; Fold</option>
+            <option value="Wash & Iron">Wash &amp; Iron</option>
+            <option value="Dry Clean">Dry Clean</option>
+            <option value="Comforter & Bulky Items">Comforter &amp; Bulky Items</option>
+          </select>
+        </div>
+
+        <button type="submit" class="submit" id="submitBtn">Submit Order</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Paste your Flow 1 Custom Webhook URL here.
+  const WEBHOOK_URL = 'https://hook.eu1.make.com/l6x1rudi47l3b51x6vmch9byr17rfg12';
+
+  const form = document.getElementById('intakeForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const errorBox = document.getElementById('formError');
+  const ticketHead = document.querySelector('#ticketCard .ticket-head');
+  const ticketBody = document.getElementById('ticketBody');
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.classList.add('visible');
+  }
+
+  function clearError() {
+    errorBox.textContent = '';
+    errorBox.classList.remove('visible');
+  }
+
+  function isValidPhone(value) {
+    return /^\+[1-9]\d{7,14}$/.test(value.trim());
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearError();
+
+    const customerName = document.getElementById('customerName').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const serviceType = document.getElementById('serviceType').value;
+
+    if (!customerName) return showError('Enter your name.');
+    if (!isValidPhone(phone)) return showError('Enter a phone number with country code, e.g. +639171234567.');
+    if (!serviceType) return showError('Select a service type.');
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
+
+    try {
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customerName, phone, serviceType })
+      });
+
+      if (!res.ok) throw new Error('Bad response');
+      const data = await res.json();
+
+      ticketHead.innerHTML = `
+        <span class="order-id">#${data.orderId}</span>
+        <span class="status-pill">Received</span>
+      `;
+      ticketBody.innerHTML = `
+        <p class="confirm-text">Order received. Show this number at pickup — we'll text this phone when it's ready.</p>
+        <button class="secondary" id="newOrderBtn">Start another order</button>
+      `;
+      document.getElementById('newOrderBtn').addEventListener('click', () => location.reload());
+
+    } catch (err) {
+      showError("Couldn't submit your order — check your connection and try again.");
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Order';
+    }
+  });
+</script>
+</body>
+</html>
